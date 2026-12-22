@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اختبار تحصيلي في وحدة البرمجة بلغة Python</title>
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0;padding:26px 12px 70px;
+    font-family:"Segoe UI",Tahoma,"Traditional Arabic",Arial,sans-serif;
+    background:#eaf0ee;color:#1c2b28;line-height:1.9;font-size:17px;
+  }
+  .page{max-width:920px;margin:0 auto;background:#fff;border-radius:16px;
+        box-shadow:0 10px 34px rgba(0,0,0,.10);overflow:hidden;}
+
+  /* ===== شريط الحفظ التلقائي ===== */
+  .autosave-bar{
+    display:none;background:#e8f5ef;border-bottom:1px solid #b9ddcf;
+    padding:8px 26px;font-size:13.5px;color:#0e5c46;font-weight:600;
+  }
+  .autosave-bar.show{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .autosave-bar button{
+    background:none;border:1px solid #8fc4b3;color:#0e5c46;border-radius:6px;
+    padding:2px 10px;font-size:12.5px;cursor:pointer;font-family:inherit;
+  }
+  .autosave-bar button:hover{background:#d3ede2;}
+
+  /* ===== الترويسة ===== */
+  .exam-header{
+    background:linear-gradient(135deg,#0e5c46,#14806a);
+    color:#fff;padding:22px 26px 26px;position:relative;
+  }
+  .crest{font-size:14px;line-height:1.7;opacity:.92;letter-spacing:.2px;}
+  .crest span{font-size:13px;opacity:.85;}
+  .exam-header h1{margin:10px 0 4px;font-size:25px;font-weight:700;}
+  .subtitle{margin:0;font-size:15px;opacity:.9;}
+  .timer{
+    position:absolute;top:20px;left:22px;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.35);border-radius:10px;
+    padding:5px 14px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;
+  }
+  .timer.danger{background:#b3352f;border-color:#e07a74;animation:pulse 1s infinite;}
+  @keyframes pulse{50%{opacity:.55;}}
+  .meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;}
+  .meta-grid div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+    border-radius:9px;padding:7px 12px;font-size:14px;}
+  .meta-grid b{display:block;font-size:12px;opacity:.8;font-weight:500;}
+
+  /* ===== بيانات الطالب ===== */
+  .student-bar{
+    display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;
+    padding:18px 26px;background:#f5f9f8;border-bottom:1px solid #dfe9e6;
+  }
+  .student-bar label{font-size:13px;color:#4d6b64;display:block;margin-bottom:3px;font-weight:600;}
+  .student-bar input{
+    width:100%;padding:8px 10px;border:1px solid #c6d6d1;border-radius:8px;
+    font-family:inherit;font-size:15px;background:#fff;
+  }
+  .student-bar input:focus{outline:2px solid #14806a55;border-color:#14806a;}
+
+  /* ===== المحتوى ===== */
+  .content{padding:8px 26px 10px;}
+  .box{background:#f3f8f7;border:1px solid #d9e7e3;border-right:5px solid #14806a;
+    border-radius:10px;padding:12px 16px;margin:18px 0;font-size:15.5px;}
+  .box h3{margin:0 0 6px;font-size:16px;color:#0e5c46;}
+  .box ul{margin:0;padding-right:20px;}
+  .box li{margin:3px 0;}
+
+  .section{margin-top:26px;}
+  .section-title{font-size:19px;color:#0e5c46;margin:0 0 14px;padding-bottom:8px;
+    border-bottom:2px dashed #cfe0db;font-weight:700;}
+
+  /* ===== الفقرة ===== */
+  .question{border:1px solid #e2eae8;border-radius:12px;padding:14px 16px;margin-bottom:14px;
+    transition:.25s;background:#fff;}
+  .question.correct{border-color:#3faa86;background:#f2fbf7;}
+  .question.incorrect{border-color:#e08d86;background:#fdf5f4;}
+  .q-head{display:flex;gap:10px;align-items:flex-start;}
+  .q-num{flex:0 0 30px;height:30px;border-radius:50%;background:#0e5c46;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
+  .q-text{flex:1;margin:0;font-size:16.5px;}
+  .q-marks{flex:0 0 auto;background:#eaf4f1;color:#0e5c46;border:1px solid #cfe4de;
+    border-radius:20px;padding:1px 11px;font-size:12.5px;font-weight:700;white-space:nowrap;}
+
+  .options{margin:12px 0 0;display:grid;gap:7px;}
+  .option{display:flex;align-items:flex-start;gap:9px;padding:8px 12px;border-radius:9px;
+    border:1px solid #e2eae8;cursor:pointer;transition:.15s;background:#fbfdfc;font-size:16px;}
+  .option:hover{background:#eef7f4;border-color:#a9cdc4;}
+  .option input{margin-top:8px;accent-color:#14806a;cursor:pointer;}
+  .option.is-correct{background:#e2f6ec;border-color:#3faa86;}
+  .option.is-wrong{background:#fbe6e4;border-color:#d16b63;}
+
+  pre.code{direction:ltr;text-align:left;background:#1e2b28;color:#d8f3ea;
+    padding:11px 14px;border-radius:9px;font-family:Consolas,"Courier New",monospace;
+    font-size:14.5px;line-height:1.75;margin:10px 0 0;overflow-x:auto;white-space:pre;}
+  .option pre.code{margin:4px 0 0;font-size:13.5px;padding:8px 12px;}
+
+  textarea{width:100%;margin-top:12px;padding:10px 12px;border:1px solid #c6d6d1;border-radius:9px;
+    font-family:inherit;font-size:15.5px;line-height:1.8;resize:vertical;background:#fbfdfc;}
+  textarea:focus{outline:2px solid #14806a55;border-color:#14806a;}
+
+  .feedback{margin-top:10px;font-size:14.5px;font-weight:700;display:none;}
+  .question.correct .feedback,.question.incorrect .feedback{display:block;}
+  .correct .feedback{color:#1d7a58;}
+  .incorrect .feedback{color:#b3352f;}
+
+  .model-answer{display:none;margin-top:12px;padding:12px 15px;border-radius:10px;
+    background:#f3f8f7;border:1px dashed #9dc7bb;font-size:15px;}
+  .model-answer.show{display:block;}
+  .model-answer strong{color:#0e5c46;display:block;margin-bottom:5px;font-size:14.5px;}
+
+  /* ===== الأزرار ===== */
+  .actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+    padding:22px 26px 30px;background:#f5f9f8;border-top:1px solid #dfe9e6;}
+  button{font-family:inherit;font-size:16px;font-weight:700;border:none;border-radius:10px;
+    padding:12px 30px;cursor:pointer;transition:.2s;}
+  .btn-main{background:#0e5c46;color:#fff;box-shadow:0 4px 12px rgba(14,92,70,.28);}
+  .btn-main:hover{background:#14806a;transform:translateY(-1px);}
+  .btn-download{background:#1f6fb2;color:#fff;box-shadow:0 4px 12px rgba(31,111,178,.28);}
+  .btn-download:hover{background:#2a83cc;transform:translateY(-1px);}
+  .btn-ghost{background:#fff;color:#0e5c46;border:1.5px solid #bcd4ce;}
+  .btn-ghost:hover{background:#eef7f4;}
+
+  /* ===== النتيجة ===== */
+  .result{display:none;margin:0 26px 26px;padding:20px 24px;border-radius:14px;
+    text-align:center;border:2px solid #14806a;background:#f1faf7;}
+  .result.show{display:block;}
+  .result .big{font-size:34px;font-weight:800;color:#0e5c46;margin:4px 0;}
+  .result p{margin:6px 0;font-size:15.5px;}
+  .result .note{font-size:14px;color:#5b7a72;}
+
+  /* ===== إشعار ===== */
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120%);
+    background:#0e5c46;color:#fff;padding:11px 24px;border-radius:30px;
+    font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);
+    transition:transform .35s;z-index:999;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media print{
+    body{background:#fff;padding:0;font-size:13px;}
+    .page{box-shadow:none;border-radius:0;}
+    .actions,.timer,.autosave-bar,.toast{display:none!important;}
+    .model-answer{display:block!important;}
+    .question{break-inside:avoid;}
+    .exam-header{background:#0e5c46!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+  @media(max-width:640px){
+    .meta-grid,.student-bar{grid-template-columns:1fr 1fr;}
+    .exam-header h1{font-size:20px;}
+    .timer{position:static;display:inline-block;margin-top:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- شريط الحفظ التلقائي -->
+  <div class="autosave-bar" id="autosaveBar">
+    <span id="autosaveText">💾 تم الحفظ التلقائي</span>
+    <button type="button" id="clearSavedBtn">🗑️ حذف المحفوظ</button>
+  </div>
+
+  <!-- الترويسة -->
+  <header class="exam-header">
+    <div class="timer" id="timer">⏱ 45:00</div>
+    <div class="crest">المملكة الأردنية الهاشمية<br><span>وزارة التربية والتعليم</span></div>
+    <h1>اختبار تحصيلي في وحدة البرمجة بلغة Python</h1>
+    <p class="subtitle">النسخة المعدّلة — اختبار إلكتروني</p>
+    <div class="meta-grid">
+      <div><b>المبحث</b>المهارات الرقمية</div>
+      <div><b>الصف</b>الأول الثانوي</div>
+      <div><b>المعلم</b>عواد دحبور</div>
+      <div><b>الزمن</b>45 دقيقة</div>
+      <div><b>العلامة الكلية</b>30 علامة</div>
+      <div><b>عدد الفقرات</b>20 فقرة</div>
+    </div>
+  </header>
+
+  <!-- بيانات الطالب -->
+  <div class="student-bar">
+    <div><label for="stName">اسم الطالب</label><input id="stName" type="text" placeholder="اكتب اسمك هنا..."></div>
+    <div><label for="stSec">الشعبة</label><input id="stSec" type="text" placeholder=".........."></div>
+    <div><label for="stDate">التاريخ</label><input id="stDate" type="date"></div>
+  </div>
+
+  <div class="content">
+    <div class="box">
+      <h3>الكفايات المستهدفة</h3>
+      <ul>
+        <li>فهم المفاهيم الأساسية للبرمجة والخوارزميات.</li>
+        <li>تطبيق قواعد Python في المتغيرات والإدخال والإخراج والتعابير.</li>
+        <li>تحليل الشروط والحلقات وتتبع تنفيذ الشيفرات وتصويب أخطائها.</li>
+        <li>توظيف القوائم والدوال في معالجة مواقف ومشكلات قريبة من حياة الطالب.</li>
+      </ul>
+    </div>
+
+    <div class="box" style="border-right-color:#c9a227;background:#fdfaf0;border-color:#efe3c0;">
+      <h3 style="color:#8a6d10;">تعليمات الاختبار</h3>
+      <ul>
+        <li>أجب عن جميع الفقرات، واقرأ المطلوب بعناية.</li>
+        <li>اكتب الشيفرات بوضوح وراعِ المسافات البادئة وحالة الأحرف.</li>
+        <li>أظهر خطوات الحل في الأسئلة الإنشائية والبرمجية.</li>
+      </ul>
+    </div>
+
+    <form id="examForm">
+
+      <!-- القسم الأول -->
+      <section class="section">
+        <h2 class="section-title">أولاً: مقدمة في لغات البرمجة</h2>
+
+        <div class="question" data-type="mcq" data-answer="b" data-marks="1" data-qid="q1">
+          <div class="q-head">
+            <span class="q-num">1</span>
+            <p class="q-text">أي وصف يعبّر بدقة عن دور لغة البرمجة في تطوير تطبيق لإدارة مكتبة المدرسة؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q1" value="a"><span>أ) تصميم شكل الجهاز فقط</span></label>
+            <label class="option"><input type="radio" name="q1" value="b"><span>ب) كتابة تعليمات ينفذها الحاسوب لمعالجة بيانات المكتبة</span></label>
+            <label class="option"><input type="radio" name="q1" value="c"><span>ج) زيادة سعة التخزين تلقائياً</span></label>
+            <label class="option"><input type="radio" name="q1" value="d"><span>د) استبدال نظام التشغيل</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q2">
+          <div class="q-head">
+            <span class="q-num">2</span>
+            <p class="q-text">يريد فريق طلابي إعداد خطوات منظمة لحساب كلفة استعارة مجموعة كتب، ثم تحويلها إلى برنامج. وضّح الفرق بين الخوارزمية والبرنامج في هذا المثال.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <textarea name="q2" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            الخوارزمية: خطوات مرتبة ومتسلسلة لحساب كلفة استعارة مجموعة الكتب.
+            البرنامج: ترجمة هذه الخطوات إلى أوامر بلغة Python ينفذها الحاسوب.
+          </div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q3">
+          <div class="q-head">
+            <span class="q-num">3</span>
+            <p class="q-text">يطلب تطبيق مدرسي إدخال اسم الطالب وعدد الكتب المستعارة وحساب عدد الكتب المتبقية من الحد المسموح (5 كتب). حدّد المدخلات والمعالجة والمخرجات.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <textarea name="q3" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            المدخلات: اسم الطالب وعدد الكتب المستعارة. —
+            المعالجة: 5 − عدد الكتب المستعارة. —
+            المخرجات: عدد الكتب المتبقية (مع عرض الاسم عند الحاجة).
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الثاني -->
+      <section class="section">
+        <h2 class="section-title">ثانياً: أساسيات لغة البرمجة Python</h2>
+
+        <div class="question" data-type="mcq" data-answer="a" data-marks="1" data-qid="q4">
+          <div class="q-head">
+            <span class="q-num">4</span>
+            <p class="q-text">أي بيئة مرفقة مع Python يمكن استخدامها لكتابة الشيفرة وتنفيذها مباشرة في نشاط صفّي؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q4" value="a"><span>أ) IDLE</span></label>
+            <label class="option"><input type="radio" name="q4" value="b"><span>ب) PowerPoint</span></label>
+            <label class="option"><input type="radio" name="q4" value="c"><span>ج) Paint</span></label>
+            <label class="option"><input type="radio" name="q4" value="d"><span>د) Calculator</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="c" data-marks="1" data-qid="q5">
+          <div class="q-head">
+            <span class="q-num">5</span>
+            <p class="q-text">اختار فريق البرمجة اسماً لتخزين عدد الطلاب المشاركين. أي اسم صالح في Python؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q5" value="a"><span>أ) 2students</span></label>
+            <label class="option"><input type="radio" name="q5" value="b"><span>ب) student-count</span></label>
+            <label class="option"><input type="radio" name="q5" value="c"><span>ج) students_count</span></label>
+            <label class="option"><input type="radio" name="q5" value="d"><span>د) class</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="a" data-marks="1" data-qid="q6">
+          <div class="q-head">
+            <span class="q-num">6</span>
+            <p class="q-text">يريد البرنامج إظهار الرسالة Welcome, Sara على الشاشة. أي أمر إخراج صحيح؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q6" value="a"><span>أ) print("Welcome, Sara")</span></label>
+            <label class="option"><input type="radio" name="q6" value="b"><span>ب) input("Welcome, Sara")</span></label>
+            <label class="option"><input type="radio" name="q6" value="c"><span>ج) display = Welcome, Sara</span></label>
+            <label class="option"><input type="radio" name="q6" value="d"><span>د) print Welcome, Sara</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="b" data-marks="2" data-qid="q7">
+          <div class="q-head">
+            <span class="q-num">7</span>
+            <p class="q-text">سجّل نظام استعارة الكتب 5 كتب في الصباح و2 في فترة لاحقة. ما الناتج الذي تطبعه الشيفرة لحساب (إجمالي الكتب × 2) + 3؟</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <pre class="code">total = 5 + 2
+print(total * 2 + 3)</pre>
+          <div class="options">
+            <label class="option"><input type="radio" name="q7" value="a"><span>أ) 14</span></label>
+            <label class="option"><input type="radio" name="q7" value="b"><span>ب) 17</span></label>
+            <label class="option"><input type="radio" name="q7" value="c"><span>ج) 19</span></label>
+            <label class="option"><input type="radio" name="q7" value="d"><span>د) 21</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+      </section>
+
+      <!-- القسم الثالث -->
+      <section class="section">
+        <h2 class="section-title">ثالثاً: الجمل الشرطية</h2>
+
+        <div class="question" data-type="mcq" data-answer="a" data-marks="2" data-qid="q8">
+          <div class="q-head">
+            <span class="q-num">8</span>
+            <p class="q-text">يحدد برنامج النشاط الرياضي أن الطالب مؤهل إذا كان عمره 15 سنة فأكثر. أي مقطع يحقق الشرط ويعرض «مؤهل» أو «غير مؤهل»؟</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q8" value="a">
+              <span>أ)
+                <pre class="code">if age >= 15:
+    print("مؤهل")
+else:
+    print("غير مؤهل")</pre>
+              </span>
+            </label>
+            <label class="option"><input type="radio" name="q8" value="b"><span>ب) if age = 15: ...</span></label>
+            <label class="option"><input type="radio" name="q8" value="c"><span>ج) if age &lt;= 15: ...</span></label>
+            <label class="option"><input type="radio" name="q8" value="d"><span>د) print(age &gt;= 15) فقط</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="b" data-marks="1" data-qid="q9">
+          <div class="q-head">
+            <span class="q-num">9</span>
+            <p class="q-text">إذا كانت درجة الطالب 76، فما الرسالة التي يعرضها البرنامج الآتي؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <pre class="code">score = 76
+if score >= 90: print("ممتاز")
+elif score >= 70: print("جيد جداً")
+else: print("يحتاج إلى دعم")</pre>
+          <div class="options">
+            <label class="option"><input type="radio" name="q9" value="a"><span>أ) ممتاز</span></label>
+            <label class="option"><input type="radio" name="q9" value="b"><span>ب) جيد جداً</span></label>
+            <label class="option"><input type="radio" name="q9" value="c"><span>ج) يحتاج إلى دعم</span></label>
+            <label class="option"><input type="radio" name="q9" value="d"><span>د) لا تظهر رسالة</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q10">
+          <div class="q-head">
+            <span class="q-num">10</span>
+            <p class="q-text">يريد المعلم تصنيف العلامات إلى ثلاث فئات: 85 فأكثر «متقدم»، ومن 60 إلى أقل من 85 «متقن»، وأقل من 60 «بحاجة إلى دعم». اكتب ترتيب الشروط باستخدام if وelif وelse.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <textarea name="q10" rows="6" placeholder="اكتب الشيفرة هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            <pre class="code">if mark >= 85:
+    print("متقدم")
+elif mark >= 60:
+    print("متقن")
+else:
+    print("بحاجة إلى دعم")</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الرابع -->
+      <section class="section">
+        <h2 class="section-title">رابعاً: الحلقات التكرارية</h2>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q11">
+          <div class="q-head">
+            <span class="q-num">11</span>
+            <p class="q-text">في نظام تسجيل الحضور، تُطبع أرقام المقاعد من 1 إلى 30، بينما يستمر طلب رمز الدخول حتى يدخله المستخدم بصورة صحيحة. اختر الحلقة الأنسب لكل مهمة وعلّل اختيارك.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <textarea name="q11" rows="4" placeholder="اكتب إجابتك هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            المهمة الأولى: حلقة <code>for</code> لأن عدد التكرارات معلوم (30).
+            المهمة الثانية: حلقة <code>while</code> لأن التكرار يستمر حتى يتحقق شرط إدخال الرمز الصحيح.
+          </div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="a" data-marks="1" data-qid="q12">
+          <div class="q-head">
+            <span class="q-num">12</span>
+            <p class="q-text">أي سطر يطبع الأعداد من 1 إلى 5 جميعها باستخدام for وrange؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q12" value="a"><span>أ) for i in range(1, 6): print(i)</span></label>
+            <label class="option"><input type="radio" name="q12" value="b"><span>ب) for i in range(1, 5): print(i)</span></label>
+            <label class="option"><input type="radio" name="q12" value="c"><span>ج) for i in range(5): print(i)</span></label>
+            <label class="option"><input type="radio" name="q12" value="d"><span>د) while i in range(1, 6): print(i)</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q13">
+          <div class="q-head">
+            <span class="q-num">13</span>
+            <p class="q-text">يطبع البرنامج أرقام الطلبات من 1 إلى 5 لكنه يكرر الرقم 1 باستمرار. حدّد سبب الخطأ واكتب السطر الذي يصلحه.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <pre class="code">i = 1
+while i &lt;= 5:
+    print(i)</pre>
+          <textarea name="q13" rows="3" placeholder="اذكر سبب الخطأ والسطر المطلوب..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            السبب: لا يوجد تحديث للمتغير <code>i</code> داخل الحلقة فيبقى قيمته 1 دائماً.
+            الإصلاح: إضافة السطر <code>i += 1</code> بعد أمر الطباعة داخل الحلقة.
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الخامس -->
+      <section class="section">
+        <h2 class="section-title">خامساً: القوائم</h2>
+
+        <div class="question" data-type="mcq" data-answer="b" data-marks="1" data-qid="q14">
+          <div class="q-head">
+            <span class="q-num">14</span>
+            <p class="q-text">تحتوي القائمة على أسماء المشاركين: <code>names = ["Lina", "Omar", "Huda"]</code>. ما القيمة التي يعيدها <code>names[1]</code>؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q14" value="a"><span>أ) Lina</span></label>
+            <label class="option"><input type="radio" name="q14" value="b"><span>ب) Omar</span></label>
+            <label class="option"><input type="radio" name="q14" value="c"><span>ج) Huda</span></label>
+            <label class="option"><input type="radio" name="q14" value="d"><span>د) 1</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="a" data-marks="1" data-qid="q15">
+          <div class="q-head">
+            <span class="q-num">15</span>
+            <p class="q-text">يحتفظ تطبيق النادي بأسماء جميع الأعضاء ويحتاج إلى التعامل معها ضمن متغير واحد. ما البنية الأنسب في Python؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <div class="options">
+            <label class="option"><input type="radio" name="q15" value="a"><span>أ) قائمة List</span></label>
+            <label class="option"><input type="radio" name="q15" value="b"><span>ب) شرط if</span></label>
+            <label class="option"><input type="radio" name="q15" value="c"><span>ج) دالة return</span></label>
+            <label class="option"><input type="radio" name="q15" value="d"><span>د) معامل مقارنة</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="3" data-qid="q16">
+          <div class="q-head">
+            <span class="q-num">16</span>
+            <p class="q-text">يخزّن البرنامج أعداد الكتب المستعارة في القائمة <code>counts = [10, 15, 20]</code>. اكتب الأوامر اللازمة لإضافة 25، وتغيير العنصر الأول إلى 12، ثم حذف القيمة 15.</p>
+            <span class="q-marks">3 علامات</span>
+          </div>
+          <textarea name="q16" rows="4" placeholder="اكتب الأوامر الثلاثة..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            <pre class="code">counts.append(25)
+counts[0] = 12
+counts.remove(15)</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم السادس -->
+      <section class="section">
+        <h2 class="section-title">سادساً: الدوال البرمجية</h2>
+
+        <div class="question" data-type="text" data-marks="2" data-qid="q17">
+          <div class="q-head">
+            <span class="q-num">17</span>
+            <p class="q-text">يريد فريق النشاط حساب متوسط عدد الكتب التي قرأها طالبان. اكتب دالة average تستقبل عددين وتعيد متوسطهما باستخدام return، ثم استدعها للقيمتين 8 و10.</p>
+            <span class="q-marks">2 علامة</span>
+          </div>
+          <textarea name="q17" rows="5" placeholder="اكتب تعريف الدالة والاستدعاء..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            <pre class="code">def average(a, b):
+    return (a + b) / 2
+
+print(average(8, 10))</pre>
+          </div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="1" data-qid="q18">
+          <div class="q-head">
+            <span class="q-num">18</span>
+            <p class="q-text">في دالة تحسب مجموع مشتريات، ما الفرق بين استخدام <code>print(total)</code> واستخدام <code>return total</code>؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <textarea name="q18" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            <code>print</code> تعرض القيمة للمستخدم على الشاشة فقط؛ أما <code>return</code> فتعيد القيمة إلى موضع استدعاء الدالة لتُستخدم في عملية أخرى.
+          </div>
+        </div>
+
+        <div class="question" data-type="mcq" data-answer="b" data-marks="1" data-qid="q19">
+          <div class="q-head">
+            <span class="q-num">19</span>
+            <p class="q-text">يحسب البرنامج ضعف عدد الكتب المسجلة ثم يضيف 1 لرقم الرف. ما القيمة المطبوعة إذا كان عدد الكتب 4؟</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <pre class="code">def shelf_code(x):
+    return x * 2
+print(shelf_code(4) + 1)</pre>
+          <div class="options">
+            <label class="option"><input type="radio" name="q19" value="a"><span>أ) 8</span></label>
+            <label class="option"><input type="radio" name="q19" value="b"><span>ب) 9</span></label>
+            <label class="option"><input type="radio" name="q19" value="c"><span>ج) 10</span></label>
+            <label class="option"><input type="radio" name="q19" value="d"><span>د) 12</span></label>
+          </div>
+          <div class="feedback"></div>
+        </div>
+
+        <div class="question" data-type="text" data-marks="1" data-qid="q20">
+          <div class="q-head">
+            <span class="q-num">20</span>
+            <p class="q-text">يقترح فريق برمجة تقسيم تطبيق المكتبة إلى دوال: إدخال بيانات الكتاب، والتحقق من توافره، وحساب مدة الإعارة. اذكر فائدة واحدة لهذا التقسيم.</p>
+            <span class="q-marks">1 علامة</span>
+          </div>
+          <textarea name="q20" rows="3" placeholder="اكتب إجابتك هنا..."></textarea>
+          <div class="model-answer">
+            <strong>الإجابة النموذجية:</strong>
+            تنظيم البرنامج إلى مهام مستقلة قابلة لإعادة الاستخدام والاختبار والصيانة، وتسهيل العمل الجماعي.
+          </div>
+        </div>
+      </section>
+
+    </form>
+  </div>
+
+  <!-- الأزرار -->
+  <div class="actions">
+    <button type="button" class="btn-main" id="submitBtn">✅ تصحيح الاختبار</button>
+    <button type="button" class="btn-download" id="downloadBtn">💾 تحميل التقرير</button>
+    <button type="button" class="btn-ghost" id="resetBtn">↺ إعادة المحاولة</button>
+    <button type="button" class="btn-ghost" onclick="window.print()">🖨️ طباعة</button>
+  </div>
+
+  <!-- النتيجة -->
+  <div class="result" id="result">
+    <p>الدرجة في الفقرات الموضوعية</p>
+    <div class="big" id="scoreText">0 / 13</div>
+    <p id="percentText"></p>
+    <p class="note" id="openNote"></p>
+    <p class="note">راجع الأسئلة المقالية والبرمجية أسفل كل فقرة باللون الأخضر للمقارنة مع الإجابة النموذجية.</p>
+  </div>
+
+</div>
+
+<!-- إشعار -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   1) المؤقّت
+   ============================================================ */
+let remaining = 45 * 60;
+const timerEl = document.getElementById('timer');
+setInterval(() => {
+  if (remaining <= 0) { timerEl.textContent = '⏱ انتهى الوقت'; timerEl.classList.add('danger'); return; }
+  remaining--;
+  const m = String(Math.floor(remaining / 60)).padStart(2, '0');
+  const s = String(remaining % 60).padStart(2, '0');
+  timerEl.textContent = '⏱ ' + m + ':' + s;
+  if (remaining < 300) timerEl.classList.add('danger');
+}, 1000);
+
+/* ============================================================
+   2) إشعار سريع
+   ============================================================ */
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+/* ============================================================
+   3) الحفظ التلقائي في localStorage
+   ============================================================ */
+const STORAGE_KEY = 'python_exam_v1';
+const form = document.getElementById('examForm');
+const autosaveBar = document.getElementById('autosaveBar');
+const autosaveText = document.getElementById('autosaveText');
+
+function collectData() {
+  const data = {
+    student: {
+      name:   document.getElementById('stName').value,
+      section:document.getElementById('stSec').value,
+      date:   document.getElementById('stDate').value
+    },
+    answers: {},
+    timestamp: Date.now()
+  };
+
+  // الأسئلة الموضوعية
+  document.querySelectorAll('.question[data-type="mcq"]').forEach(q => {
+    const checked = q.querySelector('input[type="radio"]:checked');
+    if (checked) data.answers[q.dataset.qid] = checked.value;
+  });
+
+  // الأسئلة النصية
+  document.querySelectorAll('.question[data-type="text"]').forEach(q => {
+    const ta = q.querySelector('textarea');
+    if (ta && ta.value.trim() !== '') data.answers[q.dataset.qid] = ta.value;
+  });
+
+  return data;
+}
+
+function saveToStorage() {
+  try {
+    const data = collectData();
+    // لا نحفظ إلا إذا كان هناك بيانات فعلية
+    const hasData = Object.keys(data.answers).length > 0 ||
+                    data.student.name || data.student.section || data.student.date;
+    if (!hasData) return;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    const time = new Date().toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'});
+    autosaveText.textContent = '💾 تم الحفظ التلقائي — ' + time;
+    autosaveBar.classList.add('show');
+  } catch (e) {
+    console.warn('تعذّر الحفظ التلقائي:', e);
+  }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data) return false;
+
+    // استعادة بيانات الطالب
+    if (data.student) {
+      if (data.student.name)    document.getElementById('stName').value  = data.student.name;
+      if (data.student.section) document.getElementById('stSec').value   = data.student.section;
+      if (data.student.date)    document.getElementById('stDate').value  = data.student.date;
+    }
+
+    // استعادة الإجابات
+    if (data.answers) {
+      Object.keys(data.answers).forEach(qid => {
+        const question = document.querySelector('.question[data-qid="' + qid + '"]');
+        if (!question) return;
+
+        if (question.dataset.type === 'mcq') {
+          const radio = question.querySelector('input[value="' + data.answers[qid] + '"]');
+          if (radio) radio.checked = true;
+        } else {
+          const ta = question.querySelector('textarea');
+          if (ta) ta.value = data.answers[qid];
+        }
+      });
+    }
+
+    if (data.timestamp) {
+      const d = new Date(data.timestamp);
+      const time = d.toLocaleTimeString('ar-EG', {hour:'2-digit',minute:'2-digit'});
+      const day  = d.toLocaleDateString('ar-EG');
+      autosaveText.textContent = '💾 تم استعادة محاولة محفوظة (' + day + ' — ' + time + ')';
+      autosaveBar.classList.add('show');
+    }
+    return true;
+  } catch (e) {
+    console.warn('تعذّر استعادة المحفوظ:', e);
+    return false;
+  }
+}
+
+/* الحفظ عند أي تغيير */
+form.addEventListener('input',  saveToStorage);
+form.addEventListener('change', saveToStorage);
+
+/* حذف المحفوظ */
+document.getElementById('clearSavedBtn').addEventListener('click', () => {
+  if (!confirm('هل تريد حذف المحاولة المحفوظة نهائياً؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  autosaveBar.classList.remove('show');
+  showToast('🗑️ تم حذف المحاولة المحفوظة');
+});
+
+/* ============================================================
+   4) التصحيح
+   ============================================================ */
+document.getElementById('submitBtn').addEventListener('click', () => {
+  let score = 0, totalObj = 0, openMarks = 0, openCount = 0;
+
+  document.querySelectorAll('.question[data-type="mcq"]').forEach(q => {
+    const marks  = parseFloat(q.dataset.marks);
+    const chosen = q.querySelector('input[type="radio"]:checked');
+    const fb     = q.querySelector('.feedback');
+    totalObj += marks;
+
+    q.classList.remove('correct', 'incorrect');
+    q.querySelectorAll('.option').forEach(o => o.classList.remove('is-correct', 'is-wrong'));
+
+    const correctInput = q.querySelector('input[value="' + q.dataset.answer + '"]');
+    correctInput.closest('.option').classList.add('is-correct');
+
+    if (chosen && chosen.value === q.dataset.answer) {
+      score += marks;
+      q.classList.add('correct');
+      fb.textContent = '✔ إجابة صحيحة  (+' + marks + ')';
+    } else {
+      q.classList.add('incorrect');
+      if (chosen) chosen.closest('.option').classList.add('is-wrong');
+      fb.textContent = chosen
+        ? '✘ إجابة غير صحيحة — الإجابة الصحيحة موضّحة باللون الأخضر.'
+        : '⚠ لم تُجب عن هذه الفقرة — الإجابة الصحيحة موضّحة باللون الأخضر.';
+    }
+  });
+
+  document.querySelectorAll('.question[data-type="text"]').forEach(q => {
+    openMarks += parseFloat(q.dataset.marks);
+    openCount++;
+    q.querySelector('.model-answer').classList.add('show');
+  });
+
+  const res = document.getElementById('result');
+  document.getElementById('scoreText').textContent = score + ' / ' + totalObj;
+  const pct = Math.round(score / totalObj * 100);
+  document.getElementById('percentText').textContent =
+    'النسبة: ' + pct + '%  —  التقدير: ' +
+    (pct >= 90 ? 'ممتاز' : pct >= 80 ? 'جيد جداً' : pct >= 70 ? 'جيد' : pct >= 50 ? 'مقبول' : 'يحتاج إلى دعم');
+  document.getElementById('openNote').textContent =
+    'أما الفقرات المقالية والبرمجية (' + openCount + ' فقرة، مجموع علاماتها ' + openMarks +
+    ' علامة) فتُصحَّح يدوياً من قبل المعلم.';
+  res.classList.add('show');
+  res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  saveToStorage();
+  showToast('✅ تم التصحيح وحفظ النتيجة');
+});
+
+/* ============================================================
+   5) إعادة المحاولة
+   ============================================================ */
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('هل تريد إعادة المحاولة من البداية؟ سيتم مسح إجاباتك المحفوظة.')) return;
+  form.reset();
+  document.querySelectorAll('.question').forEach(q => {
+    q.classList.remove('correct', 'incorrect');
+    q.querySelectorAll('.option').forEach(o => o.classList.remove('is-correct', 'is-wrong'));
+    const fb = q.querySelector('.feedback'); if (fb) fb.textContent = '';
+    const ma = q.querySelector('.model-answer'); if (ma) ma.classList.remove('show');
+  });
+  document.getElementById('result').classList.remove('show');
+  localStorage.removeItem(STORAGE_KEY);
+  autosaveBar.classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  showToast('↺ تم مسح الإجابات والبدء من جديد');
+});
+
+/* ============================================================
+   6) تحميل التقرير
+   ============================================================ */
+function escapeHTML(str) {
+  if (str == null) return '';
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[m]);
+}
+
+function buildReportHTML() {
+  const data = collectData();
+
+  // حساب الدرجة الموضوعية
+  let score = 0, totalObj = 0;
+  document.querySelectorAll('.question[data-type="mcq"]').forEach(q => {
+    totalObj += parseFloat(q.dataset.marks);
+    const chosen = q.querySelector('input[type="radio"]:checked');
+    if (chosen && chosen.value === q.dataset.answer) {
+      score += parseFloat(q.dataset.marks);
+    }
+  });
+  const pct = Math.round(score / totalObj * 100);
+  const grade = pct >= 90 ? 'ممتاز' : pct >= 80 ? 'جيد جداً' : pct >= 70 ? 'جيد' : pct >= 50 ? 'مقبول' : 'يحتاج إلى دعم';
+
+  // بناء أسئلة التقرير
+  let questionsHTML = '';
+  document.querySelectorAll('.question').forEach(q => {
+    const qid   = q.dataset.qid;
+    const num   = q.querySelector('.q-num').textContent;
+    const text  = q.querySelector('.q-text').innerHTML;
+    const marks = q.dataset.marks;
+
+    let answerBlock = '';
+    if (q.dataset.type === 'mcq') {
+      const chosen = q.querySelector('input[type="radio"]:checked');
+      const correct = q.dataset.answer;
+      const isCorrect = chosen && chosen.value === correct;
+
+      // نص الطالب
+      let studentAns = '— لم يُجب —';
+      if (chosen) {
+        const chosenLabel = chosen.closest('.option').querySelector('span').innerText;
+        studentAns = chosenLabel.replace(/\s+/g, ' ').trim();
+      }
+
+      // نص الصحيح
+      const correctLabel = q.querySelector('input[value="' + correct + '"]')
+                            .closest('.option').querySelector('span').innerText
+                            .replace(/\s+/g, ' ').trim();
+
+      answerBlock = `
+        <div class="ans-row">
+          <span class="ans-label">إجابة الطالب:</span>
+          <span class="ans-value ${isCorrect ? 'ok' : 'bad'}">${escapeHTML(studentAns)} ${isCorrect ? '✓' : '✗'}</span>
+        </div>
+        <div class="ans-row">
+          <span class="ans-label">الإجابة الصحيحة:</span>
+          <span class="ans-value ok">${escapeHTML(correctLabel)}</span>
+        </div>
+        <div class="ans-row">
+          <span class="ans-label">العلامة:</span>
+          <span class="ans-value">${isCorrect ? marks : 0} / ${marks}</span>
+        </div>`;
+    } else {
+      const ta = q.querySelector('textarea');
+      const studentAns = (ta && ta.value.trim()) ? escapeHTML(ta.value.trim()).replace(/\n/g, '<br>') : '— لم يُجب —';
+      const model = q.querySelector('.model-answer');
+      const modelHTML = model ? model.innerHTML : '';
+
+      answerBlock = `
+        <div class="ans-row">
+          <span class="ans-label">إجابة الطالب:</span>
+          <div class="ans-value">${studentAns}</div>
+        </div>
+        <div class="model-block">
+          ${modelHTML}
+        </div>
+        <div class="ans-row">
+          <span class="ans-label">العلامة:</span>
+          <span class="ans-value">تُصحَّح يدوياً — من ${marks}</span>
+        </div>`;
+    }
+
+    questionsHTML += `
+      <div class="rq">
+        <div class="rq-head">
+          <span class="rq-num">${num}</span>
+          <div class="rq-text">${text}</div>
+        </div>
+        ${answerBlock}
+      </div>`;
+  });
+
+  const studentName = escapeHTML(data.student.name || 'غير محدد');
+  const studentSec  = escapeHTML(data.student.section || 'غير محدد');
+  const studentDate = escapeHTML(data.student.date || new Date().toISOString().slice(0,10));
+  const printedAt   = new Date().toLocaleString('ar-EG');
+
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تقرير نتيجة اختبار Python — ${studentName}</title>
+<style>
+  *{box-sizing:border-box;}
+  body{
+    margin:0;padding:24px;background:#eef3f1;
+    font-family:"Segoe UI",Tahoma,"Traditional Arabic",Arial,sans-serif;
+    color:#1c2b28;line-height:1.9;font-size:15px;
+  }
+  .sheet{max-width:860px;margin:0 auto;background:#fff;border-radius:14px;
+    box-shadow:0 8px 28px rgba(0,0,0,.12);overflow:hidden;}
+  .head{
+    background:linear-gradient(135deg,#0e5c46,#14806a);color:#fff;padding:22px 28px;
+  }
+  .head .ministry{font-size:13px;opacity:.9;line-height:1.6;}
+  .head h1{margin:8px 0 4px;font-size:22px;}
+  .head p{margin:0;font-size:14px;opacity:.9;}
+  .info{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+    padding:16px 28px;background:#f5f9f8;border-bottom:1px solid #dfe9e6;
+  }
+  .info div{background:#fff;border:1px solid #d9e7e3;border-radius:9px;padding:8px 12px;font-size:14px;}
+  .info b{display:block;font-size:11.5px;color:#4d6b64;font-weight:600;margin-bottom:2px;}
+  .score{
+    margin:18px 28px;padding:16px 22px;border-radius:12px;
+    background:#e8f5ef;border:2px solid #3faa86;text-align:center;
+  }
+  .score .big{font-size:30px;font-weight:800;color:#0e5c46;}
+  .score .lbl{font-size:14px;color:#4d6b64;}
+  .score .grade{font-size:16px;font-weight:700;color:#0e5c46;margin-top:4px;}
+  .section-title{
+    margin:22px 28px 10px;padding-bottom:6px;font-size:17px;color:#0e5c46;
+    border-bottom:2px dashed #cfe0db;font-weight:700;
+  }
+  .rq{
+    margin:0 28px 14px;padding:14px 16px;border:1px solid #e2eae8;border-radius:10px;
+    background:#fff;page-break-inside:avoid;
+  }
+  .rq-head{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+  .rq-num{
+    flex:0 0 28px;height:28px;border-radius:50%;background:#0e5c46;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  .rq-text{flex:1;font-size:15px;}
+  .rq-text pre{
+    direction:ltr;text-align:left;background:#1e2b28;color:#d8f3ea;
+    padding:9px 12px;border-radius:8px;font-family:Consolas,"Courier New",monospace;
+    font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre;margin:8px 0 0;
+  }
+  .ans-row{display:flex;gap:8px;font-size:14px;margin-top:6px;align-items:flex-start;}
+  .ans-label{flex:0 0 110px;color:#4d6b64;font-weight:600;}
+  .ans-value{flex:1;color:#1c2b28;}
+  .ans-value.ok{color:#1d7a58;font-weight:600;}
+  .ans-value.bad{color:#b3352f;font-weight:600;}
+  .model-block{
+    margin-top:10px;padding:10px 14px;border-radius:9px;
+    background:#f3f8f7;border:1px dashed #9dc7bb;font-size:13.5px;
+  }
+  .model-block strong{color:#0e5c46;display:block;margin-bottom:4px;font-size:13.5px;}
+  .model-block pre{
+    direction:ltr;text-align:left;background:#1e2b28;color:#d8f3ea;
+    padding:9px 12px;border-radius:8px;font-family:Consolas,"Courier New",monospace;
+    font-size:13px;line-height:1.7;overflow-x:auto;white-space:pre;margin:6px 0 0;
+  }
+  .footer{
+    margin:22px 28px 26px;padding-top:14px;border-top:1px solid #dfe9e6;
+    font-size:12.5px;color:#5b7a72;text-align:center;
+  }
+  @media print{
+    body{background:#fff;padding:0;font-size:12.5px;}
+    .sheet{box-shadow:none;border-radius:0;}
+    .head{background:#0e5c46!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="head">
+    <div class="ministry">المملكة الأردنية الهاشمية — وزارة التربية والتعليم</div>
+    <h1>تقرير نتيجة اختبار البرمجة بلغة Python</h1>
+    <p>المبحث: المهارات الرقمية | الصف: الأول الثانوي | المعلم: عواد دحبور</p>
+  </div>
+
+  <div class="info">
+    <div><b>اسم الطالب</b>${studentName}</div>
+    <div><b>الشعبة</b>${studentSec}</div>
+    <div><b>التاريخ</b>${studentDate}</div>
+  </div>
+
+  <div class="score">
+    <div class="lbl">الدرجة في الفقرات الموضوعية</div>
+    <div class="big">${score} / ${totalObj}</div>
+    <div class="grade">النسبة: ${pct}% — التقدير: ${grade}</div>
+    <div class="lbl" style="margin-top:6px;font-size:12.5px;">الفقرات المقالية تُصحَّح يدوياً من قبل المعلم</div>
+  </div>
+
+  <div class="section-title">تفاصيل الإجابات</div>
+
+  ${questionsHTML}
+
+  <div class="footer">
+    تم إنشاء هذا التقرير بتاريخ: ${printedAt}<br>
+    اختبار تحصيلي — وحدة البرمجة بلغة Python — النسخة المعدّلة
+  </div>
+</div>
+</body>
+</html>`;
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  const data = collectData();
+  const name = (data.student.name || 'طالب').replace(/[\\/:*?"<>|]/g, '_');
+  const date = data.student.date || new Date().toISOString().slice(0,10);
+  const filename = `نتيجة_اختبار_Python_${name}_${date}.html`;
+
+  const html = buildReportHTML();
+  const blob = new Blob([html], {type: 'text/html;charset=utf-8'});
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  showToast('💾 تم تحميل التقرير: ' + filename);
+});
+
+/* ============================================================
+   7) الاستعادة التلقائية عند تحميل الصفحة
+   ============================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  const restored = loadFromStorage();
+  if (restored) {
+    showToast('💾 تم استعادة محاولتك المحفوظة تلقائياً');
+  }
+  // ضبط تاريخ اليوم افتراضياً
+  const dateInput = document.getElementById('stDate');
+  if (!dateInput.value) {
+    dateInput.value = new Date().toISOString().slice(0,10);
+  }
+});
+</script>
+</body>
+</html>
